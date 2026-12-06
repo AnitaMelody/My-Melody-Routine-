@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>My Melody Routine 🎀</title>
+
+<style>
+
+* { box-sizing:border-box; }
+
+body {
+
+  margin:0;
+
+  padding:22px;
+
+  background:#fff0f6;
+
+  color:#87435e;
+
+  font-family:Arial,sans-serif;
+
+}
+
+header {
+
+  text-align:center;
+
+  padding:25px 10px;
+
+  background:#ffc6dc;
+
+  border-radius:25px;
+
+}
+
+h1 { font-size:30px; margin:8px; }
+
+.card {
+
+  background:white;
+
+  padding:20px;
+
+  border-radius:22px;
+
+  margin-top:18px;
+
+  box-shadow:0 4px 15px #edb5ca55;
+
+}
+
+button {
+
+  border:0;
+
+  border-radius:14px;
+
+  padding:12px 16px;
+
+  background:#ed91b7;
+
+  color:white;
+
+  font-size:15px;
+
+  cursor:pointer;
+
+}
+
+.tabs {
+
+  display:flex;
+
+  gap:10px;
+
+  margin-top:18px;
+
+}
+
+.tabs button { flex:1; }
+
+.task {
+
+  display:flex;
+
+  align-items:center;
+
+  gap:10px;
+
+  padding:13px 0;
+
+  border-bottom:1px solid #ffe1ed;
+
+}
+
+.task input { accent-color:#e77eaa; width:19px; height:19px; }
+
+.task span { flex:1; }
+
+.done { text-decoration:line-through; opacity:.5; }
+
+#progress {
+
+  background:#ffe1ed;
+
+  height:12px;
+
+  border-radius:20px;
+
+  overflow:hidden;
+
+}
+
+#bar {
+
+  background:#e77eaa;
+
+  height:100%;
+
+  width:0%;
+
+}
+
+input[type=text] {
+
+  width:100%;
+
+  padding:13px;
+
+  border:2px solid #ffc6dc;
+
+  border-radius:12px;
+
+  margin:8px 0;
+
+  font-size:16px;
+
+}
+
+footer { text-align:center; padding:25px; }
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div style="font-size:55px">🎀🐰</div>
+
+  <h1>My Melody ♡</h1>
+
+  <p>My little routine planner</p>
+
+  <p>Make today lovely! 🌷</p>
+
+</header>
+
+<div class="card">
+
+  <h2 id="heading">☀️ Morning Routine</h2>
+
+  <div id="progress"><div id="bar"></div></div>
+
+  <p id="count">0% completed</p>
+
+  <div class="tabs">
+
+    <button onclick="changeTab('morning')">☀️ Morning</button>
+
+    <button onclick="changeTab('night')">🌙 Night</button>
+
+  </div>
+
+  <div id="tasks"></div>
+
+  <h3>Add a new task ♡</h3>
+
+  <input id="newTask" type="text" placeholder="My new task...">
+
+  <button onclick="addTask()">+ Add task</button>
+
+</div>
+
+<div class="card" style="text-align:center">
+
+  <h2>💗 Daily reminder</h2>
+
+  <p>You are doing amazing! Take things one step at a time.</p>
+
+  <div style="font-size:40px">🎀🌸🐰</div>
+
+</div>
+
+<footer>Made with love ♡ My Melody</footer>
+
+<script>
+
+const defaults = {
+
+ morning: [
+
+  "Wake up",
+
+  "Make my bed",
+
+  "Brush my teeth",
+
+  "Skincare",
+
+  "Get dressed",
+
+  "Do my hair",
+
+  "Eat breakfast"
+
+ ],
+
+ night: [
+
+  "Tidy my room",
+
+  "Take off makeup",
+
+  "Skincare",
+
+  "Brush my teeth",
+
+  "Put on pajamas",
+
+  "Prepare tomorrow's outfit",
+
+  "Read a book",
+
+  "Go to sleep"
+
+ ]
+
+};
+
+let routines = JSON.parse(localStorage.getItem("melodyTasks")) || defaults;
+
+let current = "morning";
+
+function save() {
+
+ localStorage.setItem("melodyTasks",JSON.stringify(routines));
+
+}
+
+function render() {
+
+ const list = document.getElementById("tasks");
+
+ list.innerHTML = "";
+
+ document.getElementById("heading").textContent =
+
+ current === "morning" ? "☀️ Morning Routine" : "🌙 Night Routine";
+
+ let completed = 0;
+
+ routines[current].forEach((task,index) => {
+
+  const div = document.createElement("div");
+
+  div.className = "task";
+
+  const check = document.createElement("input");
+
+  check.type = "checkbox";
+
+  check.checked = !!task.done;
+
+  if(check.checked) completed++;
+
+  const name = document.createElement("span");
+
+  name.textContent = task.name || task;
+
+  if(check.checked) name.className = "done";
+
+  check.onchange = () => {
+
+   if(typeof task === "string") {
+
+    routines[current][index] = {name:task,done:check.checked};
+
+   } else {
+
+    task.done = check.checked;
+
+   }
+
+   save();
+
+   render();
+
+  };
+
+  div.append(check,name);
+
+  list.appendChild(div);
+
+ });
+
+ let percent = routines[current].length ?
+
+  Math.round(completed / routines[current].length * 100) : 0;
+
+ document.getElementById("bar").style.width = percent + "%";
+
+ document.getElementById("count").textContent =
+
+  percent + "% completed 💗 (" + completed + "/" + routines[current].length + ")";
+
+}
+
+function changeTab(tab) {
+
+ current = tab;
+
+ render();
+
+}
+
+function addTask() {
+
+ const input = document.getElementById("newTask");
+
+ const value = input.value.trim();
+
+ if(!value) return;
+
+ routines[current].push({name:value,done:false});
+
+ input.value = "";
+
+ save();
+
+ render();
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
